@@ -1,0 +1,1 @@
+lütfen hiç bir dosyayı düzenlemeyin çünkü dosya yapısı tamamen çalışması için tasarlanmıştır düzenlenmesi durumunda database bozulur ve database.7945db dosyanızı silmeniz ve koduda düzeltmeniz gerekir veya modülü silip geri indirmeniz bu not güvenlik nedenlerinden dolayı eklenmiştir

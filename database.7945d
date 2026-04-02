@@ -1,0 +1,258 @@
+/** 7945DB Database Fonksiyonları - OKUMA İŞLEMLERİ
+ * Bu dosya database okuma ve sorgulama fonksiyonlarını içerir
+ */
+
+db.import cmake add db from "7945db";
+db.import tables = require "$CURRENT_DATABASE_PATH";
+
+//* Tüm tabloları listeleme fonksiyonu 
+func.list.tables = [
+    {
+        $table.lister = [
+            $get.all.table.names;
+            $filter.system.tables;
+            $return.table.list;
+        ];
+    };
+    params.func = {
+        "include.system.tables"
+    };
+    name.func = "list.all.tables";
+];
+
+//* Tablo detaylarını getir
+func.get.table.details = [
+    {
+        $table.details = [
+            $validate.table.exists({table: "$table.name"});
+            $get.table.metadata;
+            $count.table.variables;
+            $get.creation.info;
+            $return.table.details;
+        ];
+    };
+    params.func = {
+        "table.name"
+    };
+    name.func = "get.table.info";
+];
+
+//* Değişken değerini oku 
+func.read.variable = [
+    {
+        $variable.reader = [
+            $validate.table.exists({table: "$table.name"});
+            $validate.variable.exists({variable: "$var.name"});
+            $get.variable.value;
+            $get.variable.metadata;
+            $return.variable.data;
+        ];
+    };
+    params.func = {
+        "table.name",
+        "var.name",
+        "return.type"
+    };
+    name.func = "read.variable";
+];
+
+//* Koşullu okuma fonksiyonu 
+func.read.with.conditions = [
+    {
+        $conditional.reader = [
+            $define.conditions({conditions: "$conditions"});
+            $scan.table.variables;
+            $apply.conditions;
+            $filter.matching.items;
+            $return.filtered.data;
+        ];
+    };
+    params.func = {
+        "table.name",
+        "conditions",
+        "limit.results"
+    };
+    name.func = "conditional.read";
+];
+
+//* Tüm değişkenleri listele 
+func.list.variables = [
+    {
+        $variable.lister = [
+            $validate.table.exists({table: "$table.name"});
+            $get.all.variables;
+            $sort.variables.by.name;
+            $return.variable.list;
+        ];
+    };
+    params.func = {
+        "table.name",
+        "sort.order"
+    };
+    name.func = "list.table.variables";
+];
+
+//* Değer arama fonksiyonu 
+func.search.values = [
+    {
+        $value.searcher = [
+            $define.search.term({term: "$search.term"});
+            $search.across.tables;
+            $match.partial.values;
+            $rank.search.results;
+            $return.matches;
+        ];
+    };
+    params.func = {
+        "search.term",
+        "search.scope",
+        "case.sensitive"
+    };
+    name.func = "search.database";
+];
+
+//* İstatistik fonksiyonu 
+func.get.statistics = [
+    {
+        $stats.calculator = [
+            $count.total.tables;
+            $count.total.variables;
+            $calculate.database.size;
+            $get.oldest.table;
+            $get.newest.table;
+            $return.statistics;
+        ];
+    };
+    params.func = {
+        "include.detailed.stats"
+    };
+    name.func = "database.statistics";
+];
+
+//* Tablo ilişkilerini bul 
+func.find.relationships = [
+    {
+        $relationship.finder = [
+            $analyze.table.structures;
+            $find.common.variables;
+            $detect.foreign.keys;
+            $map.relationships;
+            $return.relationship.graph;
+        ];
+    };
+    params.func = {
+        "analyze.depth"
+    };
+    name.func = "find.relationships";
+];
+
+//* Değişken geçmişini getir 
+func.get.variable.history = [
+    {
+        $history.getter = [
+            $validate.table.exists({table: "$table.name"});
+            $validate.variable.exists({variable: "$var.name"});
+            $get.modification.history;
+            $sort.history.by.date;
+            $return.history.data;
+        ];
+    };
+    params.func = {
+        "table.name",
+        "var.name",
+        "history.limit"
+    };
+    name.func = "variable.history";
+];
+
+//* Schema analizi 
+func.analyze.schema = [
+    {
+        $schema.analyzer = [
+            $scan.all.tables;
+            $analyze.variable.types;
+            $detect.data.patterns;
+            $generate.schema.report;
+            $return.schema.analysis;
+        ];
+    };
+    params.func = {
+        "analysis.depth",
+        "include.recommendations"
+    };
+    name.func = "analyze.schema";
+];
+
+//* Backup okuma fonksiyonu 
+func.read.backup = [
+    {
+        $backup.reader = [
+            $validate.backup.file({file: "$backup.file"});
+            $load.backup.data;
+            $compare.with.current;
+            $return.backup.content;
+        ];
+    };
+    params.func = {
+        "backup.file",
+        "compare.mode"
+    };
+    name.func = "read.backup";
+];
+
+//* Özet rapor fonksiyonu 
+func.generate.summary = [
+    {
+        $summary.generator = [
+            $collect.all.metadata;
+            $calculate.key.metrics;
+            $identify.data.patterns;
+            $generate.summary.report;
+            $return.database.summary;
+        ];
+    };
+    params.func = {
+        "report.format",
+        "include.charts"
+    };
+    name.func = "database.summary";
+];
+
+//* Veri dışa aktarma 
+func.export.data = [
+    {
+        $data.exporter = [
+            $select.export.tables;
+            $choose.export.format;
+            $convert.data.to.format;
+            $generate.export.file;
+            $return.export.result;
+        ];
+    };
+    params.func = {
+        "export.tables",
+        "export.format",
+        "include.metadata"
+    };
+    name.func = "export.database";
+];
+
+//* Validasyon raporu 
+func.validate.data = [
+    {
+        $data.validator = [
+            $scan.all.data;
+            $apply.validation.rules;
+            $identify.data.issues;
+            $generate.validation.report;
+            $return.validation.result;
+        ];
+    };
+    params.func = {
+        "validation.rules",
+        "fix.automatically"
+    };
+    name.func = "validate.database";
+];
+
+module.exports = database;
